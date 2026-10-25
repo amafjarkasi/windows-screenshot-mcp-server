@@ -187,10 +187,21 @@ type ScreenshotEngine interface {
 	CaptureWithFallbacks(handle uintptr, options *CaptureOptions) (*ScreenshotBuffer, error)
 	
 	// Window discovery methods
+	ListVisibleWindows() ([]WindowInfo, error)
 	EnumerateAllProcessWindows(pid uint32) ([]WindowInfo, error)
 	FindSystemTrayApps() ([]WindowInfo, error)
 	FindHiddenWindows() ([]WindowInfo, error)
 	FindCloakedWindows() ([]WindowInfo, error)
+
+	// Window control methods
+	ControlWindow(handle uintptr, action string, x, y, width, height int) (*WindowInfo, error)
+	FindWindowHandle(method, target string) (uintptr, error)
+	FindWindowByPIDPublic(pid uint32) (uintptr, error)
+
+	// Input simulation
+	ClickMouse(x, y int, button, clickType string, windowHandle uintptr) error
+	TypeText(text string, windowHandle uintptr) error
+	SendKeys(keys string, windowHandle uintptr) error
 }
 
 // WindowManager defines window management operations
@@ -275,6 +286,7 @@ const (
 	CaptureWMPrint     CaptureMethod = "wmprint"      // WM_PRINT message
 	CaptureStealthRestore CaptureMethod = "stealth"   // Temporarily restore minimized windows
 	CaptureProcessMemory CaptureMethod = "memory"     // Direct process memory access
+	CaptureScreenDC      CaptureMethod = "screendc"   // BitBlt from virtual screen DC (multi-monitor)
 )
 
 // CaptureOptions defines options for screenshot capture
